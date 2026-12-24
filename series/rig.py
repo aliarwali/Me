@@ -10,7 +10,9 @@ def g(c,x=0,y=0,s=1,r=0,px=0,py=0,o=1):
 def page(*c,vig=1): return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">'+DEFS+''.join(c)+f'<rect width="1080" height="1920" fill="url(#vig)" opacity="{vig}"/></svg>'
 def drawer(x,y,w=168,h=116):
     return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="9" fill="url(#dr)" stroke="#2c170d" stroke-width="7"/><rect x="{x+12}" y="{y+11}" width="{w-24}" height="{h-22}" rx="6" fill="none" stroke="#b57a48" stroke-opacity=".45" stroke-width="3"/><rect x="{x+w/2-34}" y="{y+22}" width="68" height="28" rx="3" fill="#e2c48f" stroke="url(#brass)" stroke-width="5"/><path d="M{x+w/2-25} {y+72}h50q-3 25 -25 25t-25 -25Z" fill="url(#brass)"/>'
+RAIN=True   # False when rain is animated separately
 def rain(n,x0,y0,x1,y1,seed=1,w=3,op=.7):
+    if not RAIN:return ''
     R=random.Random(seed);o=''
     for _ in range(n):
         x=R.randint(x0,x1);y=R.randint(y0,y1);l=R.randint(18,46);o+=f'<path d="M{x} {y}l{-l*.35:.0f} {l}" stroke="#cfeaf2" stroke-opacity="{R.uniform(.25,op):.2f}" stroke-width="{w}" stroke-linecap="round"/>'
@@ -50,7 +52,7 @@ ZM={'open':'<path d="M320 1052Q374 1072 430 1048Q424 1115 376 1115T320 1052Z" fi
 'talk':'<path d="M342 1062Q376 1050 410 1062Q406 1100 376 1100T342 1062Z" fill="#6d1f1c" stroke="#5a2a1a" stroke-width="5"/><path d="M356 1093Q376 1080 396 1093Q376 1104 356 1093Z" fill="#e0675a"/>',
 'soft':'<path d="M345 1070Q376 1084 408 1068" stroke="#5a2a1a" stroke-width="8" fill="none" stroke-linecap="round"/>'}
 ZB={'up':'M262 912Q290 874 340 884M406 884Q455 872 484 910','flat':'M262 906Q300 884 340 896M406 896Q447 882 484 904','kind':'M260 914Q296 892 340 882M406 882Q452 890 486 912'}
-def zain(mouth='open',brow='up',look=(13,-14),arm=False,tilt=7):
+def zain(mouth='open',brow='up',look=(13,-14),arm=False,tilt=7,blink=False):
     lx,ly=look
     o='<path d="M165 2100C145 1390 180 1240 265 1195H470C575 1235 610 1390 603 2100Z" fill="url(#coat)" stroke="#111831" stroke-width="8"/><path d="M372 1230V2100" stroke="#111831" stroke-width="6"/>'
     for y in range(1330,2090,80):
@@ -62,7 +64,7 @@ def zain(mouth='open',brow='up',look=(13,-14),arm=False,tilt=7):
     hair=[(230,900,48),(222,850,50),(255,800,56),(310,765,58),(375,750,62),(440,765,57),(495,805,52),(520,857,46),(512,900,32),(290,832,48),(350,818,50),(410,828,44),(462,842,42)]
     o+=''.join(f'<circle cx="{x}" cy="{y}" r="{r+5}" fill="#24130d"/>' for x,y,r in hair)
     o+=''.join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#432619"/><path d="M{x-r*.45:.0f} {y+r*.1:.0f}a{r*.5:.0f} {r*.5:.0f} 0 1 1 {r*.85:.0f} {r*.25:.0f}" stroke="#7d4c2d" stroke-width="7" fill="none" stroke-linecap="round"/>' for x,y,r in hair)
-    for x in(302,442):o+=f'<ellipse cx="{x}" cy="972" rx="44" ry="51" fill="#fffaf0" stroke="#4a2517" stroke-width="6"/><circle cx="{x+lx}" cy="{972+ly}" r="28" fill="#6b3818"/><circle cx="{x+lx*1.1}" cy="{972+ly*1.1}" r="16" fill="#1c0d07"/><circle cx="{x+lx+10}" cy="{972+ly-12}" r="9" fill="#fff"/>'
+    for x in(302,442):o+=f'<path d="M{x-42} 972Q{x} 1008 {x+42} 972" stroke="#4a2517" stroke-width="11" fill="none" stroke-linecap="round"/>' if blink else f'<ellipse cx="{x}" cy="972" rx="44" ry="51" fill="#fffaf0" stroke="#4a2517" stroke-width="6"/><circle cx="{x+lx}" cy="{972+ly}" r="28" fill="#6b3818"/><circle cx="{x+lx*1.1}" cy="{972+ly*1.1}" r="16" fill="#1c0d07"/><circle cx="{x+lx+10}" cy="{972+ly-12}" r="9" fill="#fff"/>'
     o+=f'<path d="{ZB[brow]}" stroke="#321a10" stroke-width="15" fill="none" stroke-linecap="round"/><path d="M365 1003Q381 1031 397 1007" stroke="#8b4d30" stroke-width="8" fill="none" stroke-linecap="round"/>{ZM[mouth]}<ellipse cx="264" cy="1040" rx="30" ry="18" fill="#ee7a55" opacity=".4"/><ellipse cx="482" cy="1036" rx="30" ry="18" fill="#ff8a5a" opacity=".45"/>'
     o+=''.join(f'<circle cx="{x}" cy="{y}" r="4" fill="#a45d38"/>' for x,y in((250,1022),(270,1031),(288,1021),(460,1020),(480,1029),(497,1018)))+'</g>'
     o+='<path d="M420 1190L470 1420L385 1432L358 1200Z" fill="#cf8d1f" stroke="#6b430f" stroke-width="7" stroke-linejoin="round"/>'+''.join(f'<path d="M{392+i*14} {1430-i*2}l4 34" stroke="#e5a838" stroke-width="8" stroke-linecap="round"/>' for i in range(6))
@@ -91,29 +93,29 @@ def farda(mouth='scream',lids=0,shadow=True):
     return o+'<circle cx="853" cy="1478" r="32" fill="#e2bd83" stroke="#4c2410" stroke-width="5" stroke-dasharray="11 8"/>'
 
 # ---------- Shamsa: own space, canopy centre (0,0) ----------
-def _sf(mouth,look,brow,dx=55,y=-72,k=1):
+def _sf(mouth,look,brow,dx=55,y=-72,k=1,blink=False):
     lx,ly=look;o=''
-    for x in(-dx,dx):o+=f'<ellipse cx="{x}" cy="{y}" rx="{39*k}" ry="{46*k}" fill="#fffdf2" stroke="#7c4708" stroke-width="5"/><circle cx="{x+lx}" cy="{y+ly}" r="{21*k}" fill="#4a2510"/><circle cx="{x+lx+8*k}" cy="{y+ly-10*k}" r="{8*k}" fill="#fff"/>'
+    for x in(-dx,dx):o+=f'<path d="M{x-36*k} {y}Q{x} {y+32*k} {x+36*k} {y}" stroke="#7c4708" stroke-width="{9*k}" fill="none" stroke-linecap="round"/>' if blink else f'<ellipse cx="{x}" cy="{y}" rx="{39*k}" ry="{46*k}" fill="#fffdf2" stroke="#7c4708" stroke-width="5"/><circle cx="{x+lx}" cy="{y+ly}" r="{21*k}" fill="#4a2510"/><circle cx="{x+lx+8*k}" cy="{y+ly-10*k}" r="{8*k}" fill="#fff"/>'
     b={'worry':(-52,-74),'brave':(-64,-66),'happy':(-66,-66)}[brow]
     e,i=y+b[0]*k,y+b[1]*k
     o+=f'<path d="M{-dx-34*k} {e}Q{-dx} {min(e,i)-14*k} {-dx+27*k} {i}M{dx+34*k} {e}Q{dx} {min(e,i)-14*k} {dx-27*k} {i}" stroke="#7c4708" stroke-width="{10*k}" fill="none" stroke-linecap="round"/>'
     m=y+66*k
-    o+={'o':f'<path d="M{-19*k} {m}Q0 {m-22*k} {19*k} {m}Q0 {m+13*k} {-19*k} {m}Z" fill="#7c2f14"/>','sad':f'<path d="M{-22*k} {m+6*k}Q0 {m-14*k} {22*k} {m+6*k}" stroke="#7c2f14" stroke-width="{8*k}" fill="none" stroke-linecap="round"/>','smile':f'<path d="M{-30*k} {m-9*k}Q0 {m+24*k} {30*k} {m-9*k}Z" fill="#7c2f14" stroke="#7c2f14" stroke-width="6" stroke-linejoin="round"/>'}[mouth]
+    o+={'wide':f'<ellipse cx="0" cy="{m}" rx="{21*k}" ry="{19*k}" fill="#7c2f14"/><ellipse cx="0" cy="{m+9*k}" rx="{12*k}" ry="{7*k}" fill="#e0675a"/>','o':f'<path d="M{-19*k} {m}Q0 {m-22*k} {19*k} {m}Q0 {m+13*k} {-19*k} {m}Z" fill="#7c2f14"/>','sad':f'<path d="M{-22*k} {m+6*k}Q0 {m-14*k} {22*k} {m+6*k}" stroke="#7c2f14" stroke-width="{8*k}" fill="none" stroke-linecap="round"/>','smile':f'<path d="M{-30*k} {m-9*k}Q0 {m+24*k} {30*k} {m-9*k}Z" fill="#7c2f14" stroke="#7c2f14" stroke-width="6" stroke-linejoin="round"/>'}[mouth]
     return o+''.join(f'<ellipse cx="{x}" cy="{y+41*k}" rx="{19*k}" ry="{11*k}" fill="#ff8a4a" opacity=".65"/>' for x in(-dx-46*k,dx+46*k))
-def shamsa(mouth='o',look=(-9,11),brow='worry',handle=True):
+def shamsa(mouth='o',look=(-9,11),brow='worry',handle=True,blink=False):
     p='M-215 40 C-205 -130 -90 -205 0 -205 C90 -205 205 -130 215 40 Q180 5 143 40 Q108 5 72 40 Q36 5 0 40 Q-36 5 -72 40 Q-108 5 -143 40 Q-180 5 -215 40Z'
     o='<path d="M0 20V245c0 62 -78 62 -78 6" fill="none" stroke="#5b2f17" stroke-width="25" stroke-linecap="round"/><path d="M5 40V240" stroke="#c98146" stroke-width="7" stroke-linecap="round"/>' if handle else ''
     o+='<path d="M0 -205V-240" stroke="#5b2f17" stroke-width="17" stroke-linecap="round"/><g clip-path="url(#can)"><rect x="-230" y="-220" width="460" height="280" fill="#ffc928"/><path d="M0 -205C-120 -150 -145 -40 -143 60H-240V-220Z" fill="#eda51a"/><path d="M0 -205C120 -150 145 -40 143 60H240V-220Z" fill="#ffdc5e"/><path d="M0 -205C-55 -130 -72 -40 -72 50M0 -205C55 -130 72 -40 72 50M0 -205C-120 -150 -143 -40 -143 50M0 -205C120 -150 143 -40 143 50" stroke="#c77f10" stroke-width="5" fill="none" opacity=".65"/></g>'
-    return o+f'<path d="{p}" fill="none" stroke="#7c4708" stroke-width="7" stroke-linejoin="round"/>'+_sf(mouth,look,brow)
-def shamsa_shut(mouth='sad',look=(0,12),brow='worry'):
+    return o+f'<path d="{p}" fill="none" stroke="#7c4708" stroke-width="7" stroke-linejoin="round"/>'+_sf(mouth,look,brow,blink=blink)
+def shamsa_shut(mouth='sad',look=(0,12),brow='worry',blink=False):
     """Folded, standing on her tip: base of tip at (0,300), handle at the top."""
     o='<path d="M0 -190V-318c0 -62 76 -62 76 -8" fill="none" stroke="#5b2f17" stroke-width="25" stroke-linecap="round"/><path d="M0 250V300" stroke="#5b2f17" stroke-width="18" stroke-linecap="round"/>'
     o+='<path d="M-112 -172Q-84 -205 -56 -178Q-28 -210 0 -180Q28 -210 56 -178Q84 -205 112 -172C132 -30 74 130 0 262C-74 130 -132 -30 -112 -172Z" fill="#ffc928" stroke="#7c4708" stroke-width="7" stroke-linejoin="round"/><path d="M-108 -165C-122 -30 -70 120 0 250C-46 110 -64 -30 -56 -172Q-84 -196 -108 -165Z" fill="#eda51a"/><path d="M108 -165C122 -30 70 120 0 250C46 110 64 -30 56 -172Q84 -196 108 -165Z" fill="#ffdc5e"/>'
     o+='<path d="M-42 160L43 158L35 178L-33 180Z" fill="#c77f10" stroke="#7c4708" stroke-width="5" stroke-linejoin="round"/><circle cx="1" cy="169" r="8" fill="#fff3c0" stroke="#7c4708" stroke-width="4"/>'
-    return o+_sf(mouth,look,brow,44,-60,.86)
+    return o+_sf(mouth,look,brow,44,-60,.86,blink)
 
 # ---------- Uncle Nouri: own space, feet at (0,0), about 900 tall ----------
-def nouri(face='search',arm='down'):
+def nouri(face='search',arm='down',talk=0):
     o='<ellipse cx="0" cy="4" rx="170" ry="22" fill="#041018" opacity=".5" filter="url(#s2)"/><path d="M-70 -150V-20M70 -150V-20" stroke="#2c2a30" stroke-width="76"/><path d="M-122 0Q-120 -46 -66 -46Q-28 -46 -28 0ZM28 0Q28 -46 72 -46Q120 -46 124 0Z" fill="#33190e" stroke="#170a05" stroke-width="6"/>'
     o+='<path d="M-170 -110C-172 -330 -150 -500 -92 -560H92C150 -500 172 -330 170 -110Q0 -82 -170 -110Z" fill="url(#ncoat)" stroke="#25140c" stroke-width="8"/><path d="M0 -545V-98" stroke="#25140c" stroke-width="6"/>'+''.join(f'<circle cx="26" cy="{y}" r="11" fill="#2b170d"/>' for y in(-440,-350,-260))+'<path d="M-92 -560L0 -440L92 -560Z" fill="#7d2f35" stroke="#25140c" stroke-width="6"/>'
     def sleeve(d): return f'<path d="{d}" fill="none" stroke="#25140c" stroke-width="82" stroke-linecap="round"/><path d="{d}" fill="none" stroke="#704831" stroke-width="68" stroke-linecap="round"/>'
@@ -124,7 +126,7 @@ def nouri(face='search',arm='down'):
     else:o+=sleeve('M128 -480Q176 -380 166 -270')+hand(166,-222)
     o+='<ellipse cx="-128" cy="-700" rx="26" ry="36" fill="#c57d53" stroke="#75402a" stroke-width="6"/><ellipse cx="128" cy="-700" rx="26" ry="36" fill="#e3a071" stroke="#75402a" stroke-width="6"/><path d="M-124 -770C-124 -850 124 -850 124 -770V-660C124 -570 60 -530 0 -530S-124 -570 -124 -660Z" fill="url(#skin)" stroke="#75402a" stroke-width="6"/>'
     o+='<path d="M-126 -690C-136 -560 -70 -490 0 -490S136 -560 126 -690Q104 -640 58 -650Q0 -676 -58 -650Q-104 -640 -126 -690Z" fill="#f1efe9" stroke="#8f8b84" stroke-width="6" stroke-linejoin="round"/><path d="M-78 -560q14 26 34 36M-20 -540q14 20 34 24M50 -556q-6 24 -22 36" stroke="#bcb7ae" stroke-width="6" fill="none" stroke-linecap="round"/>'
-    if face=='smile':o+='<path d="M-78 -724Q-52 -758 -26 -724M26 -724Q52 -758 78 -724" stroke="#3a1d10" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M-42 -622Q0 -580 42 -622Z" fill="#7a2a24" stroke="#5a2a1a" stroke-width="6" stroke-linejoin="round"/><path d="M-90 -772Q-56 -796 -22 -778M22 -778Q56 -796 90 -772" stroke="#e4e0d8" stroke-width="18" fill="none" stroke-linecap="round"/>'
+    if face=='smile':o+='<path d="M-78 -724Q-52 -758 -26 -724M26 -724Q52 -758 78 -724" stroke="#3a1d10" stroke-width="10" fill="none" stroke-linecap="round"/>'+(f'<ellipse cx="0" cy="-608" rx="{34-talk*3}" ry="{8+talk*11}" fill="#7a2a24" stroke="#5a2a1a" stroke-width="6"/>' if talk else '<path d="M-42 -622Q0 -580 42 -622Z" fill="#7a2a24" stroke="#5a2a1a" stroke-width="6" stroke-linejoin="round"/>')+'<path d="M-90 -772Q-56 -796 -22 -778M22 -778Q56 -796 90 -772" stroke="#e4e0d8" stroke-width="18" fill="none" stroke-linecap="round"/>'
     else:o+=''.join(f'<ellipse cx="{x}" cy="-728" rx="25" ry="29" fill="#fffaf0" stroke="#4a2517" stroke-width="5"/><circle cx="{x-9}" cy="-722" r="14" fill="#3a1d10"/>' for x in(-52,52))+'<path d="M-24 -606Q0 -624 24 -606" stroke="#5a2a1a" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M-90 -764Q-56 -786 -22 -794M22 -794Q56 -786 90 -764" stroke="#e4e0d8" stroke-width="18" fill="none" stroke-linecap="round"/>'
     o+='<path d="M-20 -704Q0 -672 24 -704" fill="#e3a071" stroke="#a8623f" stroke-width="7" stroke-linecap="round"/><path d="M-138 -792C-146 -900 146 -900 138 -792Z" fill="#6b7780" stroke="#2b343a" stroke-width="7"/><path d="M-162 -790Q0 -838 162 -790Q0 -758 -162 -790Z" fill="#4d5860" stroke="#2b343a" stroke-width="7"/>'
     return o
@@ -136,8 +138,9 @@ def platform():
     o+='<ellipse cx="290" cy="1480" rx="190" ry="26" fill="#9fd0dc" opacity=".28"/><ellipse cx="820" cy="1690" rx="220" ry="32" fill="#9fd0dc" opacity=".24"/>'
     return o+'<circle cx="955" cy="560" r="330" fill="url(#glow)" opacity=".75"/><path d="M955 1330V600" stroke="#141d22" stroke-width="22"/><rect x="915" y="1310" width="80" height="36" rx="8" fill="#141d22"/><path d="M915 600L930 505H980L995 600Z" fill="#ffe9a8" stroke="#141d22" stroke-width="10"/><path d="M905 505H1005L955 455Z" fill="#141d22"/>'
 def bench(x=300,y=1330): return f'<path d="M{x-150} {y}V{y-90}M{x+150} {y}V{y-90}" stroke="#141d22" stroke-width="18"/><rect x="{x-190}" y="{y-110}" width="380" height="30" rx="8" fill="#8a5530" stroke="#2c170d" stroke-width="6"/><rect x="{x-190}" y="{y-200}" width="380" height="48" rx="8" fill="#8a5530" stroke="#2c170d" stroke-width="6"/>'
-def open_drawer(x,y,k=1,lit=True,inside=''):
+def open_drawer(x,y,k=1,lit=True,inside='',part='all'):
     """Pulled-out drawer; (x,y) is the middle of the front's top edge."""
     c=('#fff0b0','#ffe08a') if lit else ('#0a0d12','#8a5a30')
-    f=f'<path d="M-120 -74H120L160 6H-160Z" fill="{c[0]}" stroke="#2c170d" stroke-width="7"/>{inside}<rect x="-165" y="0" width="330" height="190" rx="14" fill="url(#dr)" stroke="#2c170d" stroke-width="9"/><path d="M-160 3H160" stroke="{c[1]}" stroke-width="8"/><rect x="-144" y="20" width="288" height="150" rx="9" fill="none" stroke="#e3a35d" stroke-opacity=".6" stroke-width="5"/><rect x="-60" y="38" width="120" height="46" rx="5" fill="#f0d6a3" stroke="url(#brass)" stroke-width="7"/><path d="M-46 112H46Q40 156 0 156T-46 112Z" fill="url(#brass)"/>'
-    return g(f,x,y,k)
+    b=f'<path d="M-120 -74H120L160 6H-160Z" fill="{c[0]}" stroke="#2c170d" stroke-width="7"/>{inside}'
+    f=f'<rect x="-165" y="0" width="330" height="190" rx="14" fill="url(#dr)" stroke="#2c170d" stroke-width="9"/><path d="M-160 3H160" stroke="{c[1]}" stroke-width="8"/><rect x="-144" y="20" width="288" height="150" rx="9" fill="none" stroke="#e3a35d" stroke-opacity=".6" stroke-width="5"/><rect x="-60" y="38" width="120" height="46" rx="5" fill="#f0d6a3" stroke="url(#brass)" stroke-width="7"/><path d="M-46 112H46Q40 156 0 156T-46 112Z" fill="url(#brass)"/>'
+    return g({'all':b+f,'back':b,'front':f}[part],x,y,k)
