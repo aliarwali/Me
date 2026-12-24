@@ -24,6 +24,11 @@ G=lambda x,y,r,o,fx=None:dict(flat(glow(x,y,r,o),k=.5),fx=fx)
 D1=(-190,-90,380,300)
 def Dr(part,x,y,s=1,lit=True,fx=None): return lay({'a':open_drawer(0,0,1,lit,'',part)},D1,(0,95),x,y+95*s,s,0,fx)
 
+def chunks(t,a,b):
+    """Splits a subtitle at ' / ' into parts shown one after another, timed by length."""
+    P=t.split(' / ');n=sum(map(len,P));o=[]
+    for p in P:e=a+(b-a)*len(p)/n;o.append(dict(t=p,a=a,b=e));n-=len(p);a=e
+    return o
 def write(D,S,SUB,title):
     """S: shots (see ep02/scenes.py). Times come from the audio files, so replacing a voice re-times the film."""
     def au(k):
@@ -33,7 +38,8 @@ def write(D,S,SUB,title):
         A={k:(a,)+au(k) for k,a in s['lines']};end=max((a+len(x)/sr for a,x,sr in A.values()),default=0);n=round((s.get('dur') or end+s['tail'])*FPS);env={}
         for k,(a,x,sr) in A.items():
             h=sr//FPS;r=np.array([np.sqrt((x[i:i+h]**2).mean()+1e-12) for i in range(0,len(x),h)]);r=r/np.percentile(r,92);e=np.zeros(n);i=round(a*FPS);m=min(len(r),n-i);e[i:i+m]=np.clip(r[:m],0,1);env[k]=[round(float(v),3) for v in e]
-        out.append(dict(id=s['id'],n=n,layers=s['layers'],cam=s['cam'],env=env,title=title if s.get('title') else None,suby=s.get('suby',1590),subs=[dict(t=SUB[k],a=a-.05,b=a+len(x)/sr+.25) for k,(a,x,sr) in A.items()]))
+        if len(A)>1:env['+'.join(A)]=[max(v) for v in zip(*(env[k] for k in A))]
+        out.append(dict(id=s['id'],n=n,main=s.get('main'),fi=s.get('fi',0),fo=s.get('fo',0),layers=s['layers'],cam=s['cam'],env=env,title=title if s.get('title') else None,suby=s.get('suby',1590),subs=[c for k,(a,x,sr) in A.items() for c in chunks(SUB[k],a-.05,a+len(x)/sr+.25)]))
         tl.append(dict(id=s['id'],start=t0/FPS,dur=n/FPS,lines=s['lines']));t0+=n
     os.makedirs(D+'/build',exist_ok=True);json.dump(out,open(D+'/build/film.json','w'));json.dump(tl,open(D+'/build/timeline.json','w'))
     print('total',round(t0/FPS,2),[(x['id'],round(x['start'],2)) for x in tl])
