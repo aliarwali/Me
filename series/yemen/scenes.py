@@ -17,7 +17,7 @@ def motes(n,vx=20,vy=-50,col='#ffd98a',size=5,box=(-100,0,1180,1920)): return di
 def spray(n,box,speed,col='#ffe2b0',w=5,slant=0): return dict(rain=n,box=box,win=None,speed=speed,w=w,col=col,slant=slant)
 end=lambda o=1:film.flat(f'<rect width="1080" height="1920" fill="url(#vig)" opacity="{o}"/>',grain(),k=1)|dict(imgs={'a':film.svg(f'<rect width="1080" height="1920" fill="url(#vig)" opacity="{o}"/>'+grain(),(0,0,1080,1920),1)})
 par=lambda a:f'({{x:{a}*(q-.5)}})'
-ease=lambda a,d:f'(v=>v*v*(3-2*v))(Math.min(1,Math.max(0,(t-{a})/{d})))'
+ease=lambda a,d:f'(v=>v*v*(3-2*v))(Math.min(1,Math.max(0,(t-({a}))/{d})))'
 fadein=lambda a,d=.4:f'({{o:Math.min(1,Math.max(0,(t-{a})/{d}))}})'
 rise=lambda a,d,h,extra='':f'(u=>({{y:{h}*(1-u){extra}}}))({ease(a,d)})'
 pop=lambda a,d=.7:f'(u=>({{s:u<=0?.001:u*(1+.18*Math.sin(u*Math.PI)),r:Math.sin(t*1.6+{a})*1.4,o:u<=0?0:1}}))({ease(a,d)})'
