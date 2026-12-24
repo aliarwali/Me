@@ -1,0 +1,8 @@
+// Renders the frames to PNG and lays them out as a storyboard sheet with the dialogue.
+const {chromium}=require('playwright'),fs=require('fs'),d=__dirname;
+const T=['فَردة: لا تفتح هذا الدرج يا زين!','زين: إنها مجرد مظلة!','زين: هنا نعيد الأشياء الضائعة إلى أصحابها.','شمسة: صاحبي فوق... لكنها تمطر!','فَردة: مظلة تخاف المطر؟ رائع.','شمسة: طارت بي الريح... فتركني.','زين: لم يتركك. ما زال يبحث.','شمسة: إنه... مبتلّ.','(موسيقى فقط)','العم نوري: تأخرتِ يا شمسة، يا عنيدة.','زين: ومن ينتظرك أنت؟<br>فَردة: لا أحد. أنا جورب مستقل.','فَردة: ...مستحيل.'];
+(async()=>{const b=await chromium.launch();
+await Promise.all(T.map(async(_,i)=>{const n=String(i+1).padStart(2,'0'),p=await b.newPage({viewport:{width:1080,height:1920}});await p.setContent('<body style="margin:0">'+fs.readFileSync(`${d}/frames/${n}.svg`,'utf8')+'</body>');await p.screenshot({path:`${d}/frames/${n}.png`});await p.close()}));
+const p=await b.newPage({viewport:{width:1600,height:900}});
+await p.setContent(`<body dir="rtl" style="margin:0;padding:30px;background:#12252d;color:#fbeed2;font:22px 'DejaVu Sans'"><h1 style="margin:0 0 22px;font-size:36px">مكتب المفقودات · الحلقة 1</h1><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:24px">${T.map((t,i)=>`<div><img style="width:100%;border-radius:12px;display:block" src="data:image/png;base64,${fs.readFileSync(`${d}/frames/${String(i+1).padStart(2,'0')}.png`,'base64')}"><p style="margin:10px 0 0;line-height:1.5"><b style="color:#ffc928">${i+1}</b> ${t}</p></div>`).join('')}</div></body>`);
+await p.screenshot({path:`${d}/storyboard.png`,fullPage:true});await b.close()})()
