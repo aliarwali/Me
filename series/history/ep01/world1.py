@@ -64,7 +64,7 @@ def knap(t,sec,o):
     for n in('R','ham'):o[n].location=p+off;o[n].rotation_euler=(0,-.35*q,0)
     j=.05*sum(math.exp(-(sec-h)*14)*(sec>=h) for h in HIT);o['L'].location=o['core'].location=V((-.35,0,2.0-j))+V((-5.5,2,2.4))*gone
     f=sec-HIT[2]
-    if f<0:o['fl'].location=(.52,-.55,2.05-j);o['fl'].rotation_euler=(.9,1.45,0)
+    if f<0:o['fl'].location=(0,0,-60);o['fl'].rotation_euler=(.9,1.45,0)
     else:u=min(f,.72);x,y=.52+1.1*u,-.55-2.4*u;z=max(o['H'](x,y)+.10,2.05+1.6*u-5.2*u*u);o['fl'].location=(x,y,z);k=min(1,u/.7);o['fl'].rotation_euler=(.9+5.4*k,1.45-1.45*k,2.2*k)
     e=ez(sec/10);d=ez((sec-7.4)/2.6);cam((-.9+1.2*e,-10.6+1.0*e-1.0*d,2.6-.2*d),(.15+.3*d,0-.9*d,2.35-1.75*d),40,10.2-.4*e,1.4)
 GEO=lambda lo,la:((lo-45)*1.,(la-20)*1.)
