@@ -192,8 +192,8 @@ def fl_mesh():
     t=Mesh();t.lathe([(.05,0),(.22,.18),(.20,.4),(.08,.75),(.005,1.05)],0,12);t.tube((0,0,-2.3),(0,0,.05),.05,.07,1);return t.done('flame',[mat('flame',(1,.38,.07),emit=14),mat('pole',(.1,.05,.03))])
 def zafar(t,sec,o):
     if o is None:
-        reset(DAWN,(.62,.10,(1,.60,.30),5.5,.55),((.86,.50,.36),620,-26,15),.1);R=random.Random(11);n=460
-        x,y=np.meshgrid(np.linspace(-230,230,n),np.linspace(-230,230,n),indexing='ij');r=np.hypot(x*.85,y);h=64*np.exp(-(r/70)**2.6)-52+fbm(x*.014,y*.014,7,21,True)*46*np.clip(r/85,0.0,1)+fbm(x*.05,y*.05,5,4)*5*np.clip(r/40,.12,1);ter=np.floor(h/3.2)*3.2;h=np.where((r>38)&(r<110),h*.35+(ter+np.clip((h-ter)/3.2*5,0,1)*3.2)*.65,h);grid('peak',x,y,h,mat('peak',(.36,.22,.12),(.17,.14,.065),.25,.5,strata=.5))
+        reset(DAWN,(-1.95,.24,(1,.62,.32),5.2,.5),((.80,.46,.34),1500,-40,13),.15);R=random.Random(11);n=460
+        x,y=np.meshgrid(np.linspace(-230,230,n),np.linspace(-230,230,n),indexing='ij');r=np.hypot(x*.85,y);h=64*np.exp(-(r/70)**2.6)-52+fbm(x*.014,y*.014,7,21,True)*46*np.clip(r/85,0.0,1)+fbm(x*.05,y*.05,5,4)*5*np.clip(r/40,.12,1);ter=np.floor(h/3.2)*3.2;h=np.where((r>38)&(r<110),h*.35+(ter+np.clip((h-ter)/3.2*5,0,1)*3.2)*.65,h);grid('peak',x,y,h,mat('peak',(.42,.25,.13),(.13,.15,.05),.25,.6,strata=.5))
         H=lambda a,b:h[min(n-1,max(0,int((a+230)/460*(n-1)))),min(n-1,max(0,int((b+230)/460*(n-1))))]
         M=[mat('wall',(.44,.25,.14),(.30,.155,.085),.8,.3),mat('plaster',(.80,.70,.55),(.66,.55,.42),2,.1),mat('light',(1,.52,.16),emit=5),mat('hole',(.05,.03,.03))];T=[tower(a,b,i,M) for i,(a,b) in enumerate(((13,6),(17,6.5),(21,7),(25,7.6),(15,8),(29,8)))]
         P=[]
@@ -217,7 +217,7 @@ def zafar(t,sec,o):
         add('palace',pal.done('palace',M,False),(0,0,z0));fire((0,-14,z0+4),9000,2);
         for i,(yy,hh) in enumerate(((260,95),(480,170),(820,280))):ridge(yy,hh,31+i,(.20,.12,.12),(.13,.08,.10),1100,320,.004,-62)
         return {}
-    e=t*t*(3-2*t);a=-.55+.55*e;r=165-35*e;cam((math.sin(a)*r,-math.cos(a)*r,6+34*e),(0,0,25+2*e),40)
+    e=t*t*(3-2*t);a=-.62+.62*e;r=172-40*e;cam((math.sin(a)*r,-math.cos(a)*r,34+26*e),(0,0,14+6*e),42)
 def army(t,sec,o):
     if o is None:
         reset(DUSK[:1]+[(.17,(1.0,.42,.12)),(.27,(.70,.24,.13)),(.5,(.22,.10,.20)),(1,(.03,.03,.10))],(.04,.085,(1,.55,.24),6.5,.75),((.80,.33,.13),190,0,5),.1);sand(0,3.0,size=240,y0=-60,y1=300,f=.012);R=random.Random(5);A=[cloths(c) for c in(((.12,.06,.07),(.4,.04,.03)),((.30,.05,.04),(.4,.04,.03)),((.10,.10,.17),(.4,.04,.03)))];so=[person('soldier',a) for a in A];B=cloths(((.42,.03,.035),(.45,.02,.03)));bn=[banner(B,i) for i in range(4)];o={'s':[],'b':[]}
