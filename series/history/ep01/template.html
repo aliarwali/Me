@@ -7,15 +7,15 @@ a{color:var(--acc);overflow-wrap:anywhere}li{margin:.55rem 0}ol,ul{padding-inlin
 .t{font-size:.76rem;padding:.05rem .5rem;border:1px solid var(--line);border-radius:4px;white-space:nowrap}.t.r{border-color:#4c8a5a}.t.a{border-color:#c08a2c}.t.p{border-style:dashed}
 .script{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.6rem 1.2rem;font-size:1.2rem;line-height:2.15}
 article{border-bottom:1px solid var(--line);padding:1rem 0}.tm{font-weight:700;color:var(--acc);text-align:right;font-variant-numeric:tabular-nums}.nar{margin:.2rem 0 .5rem;font-size:1.08rem}
-dl{display:grid;grid-template-columns:6rem 1fr;gap:.25rem .6rem;margin:0}dt{color:var(--mut);font-size:.9rem}dd{margin:0}.en{text-align:left;font:15px/1.6 system-ui,sans-serif}.en p{margin:.5rem 0}
-nav a{margin-inline-end:1rem;white-space:nowrap}</style></head><body><main>
+dl{display:grid;grid-template-columns:6rem 1fr;gap:.25rem .6rem;margin:0}dt{color:var(--mut);font-size:.9rem}dd{margin:0;min-width:0;overflow-wrap:anywhere}.en{text-align:left;font:15px/1.6 system-ui,sans-serif}.en p{margin:.5rem 0}
+nav{display:flex;flex-wrap:wrap;gap:.2rem 1rem}</style></head><body><main>
 <h1>طبقات اليمن</h1><p class="d">خطة السلسلة، والحلقة الأولى كاملة</p>
 <nav><a href="#names">الأسماء</a><a href="#road">خريطة الحلقات</a><a href="#n2">النص</a><a href="#n3">المشاهد</a><a href="#n4">الأوصاف</a><a href="#n5">الإنتاج</a><a href="#n6">المصادر</a></nav>
 <h2 id="names">ثلاثة أسماء مقترحة</h2><ol>{{NAMES}}</ol>
 <h2>الفكرة التحريرية</h2><p>{{CONCEPT}}</p><h3>قرارات اتخذتها</h3><ul>{{ASSUME}}</ul>
-<h2 id="road">خريطة الحلقات: {{COUNT}} حلقة</h2><p>العدد جاء من المادة نفسها، وقد يتغيّر عند البحث. العلامة بجانب كل حلقة تبيّن حال التحقق من التواريخ: {{COUNT}} حلقة لا يمكن تدقيقها كلها الآن، وما كُتب عليه «يُدقَّق لاحقًا» مبني على معرفتي العامة ويُراجَع قبل كتابة حلقته.</p>{{ROAD}}
+<h2 id="road">خريطة الحلقات: {{COUNT}} حلقة</h2><p>العدد جاء من المادة نفسها، وقد يتغيّر عند البحث. العلامة بجانب كل حلقة تبيّن حال التحقق: «عبر ملخصات» يعني أنني طابقت الفترة مع نتائج بحث أولية، و«يُدقَّق لاحقًا» مبني على معرفتي العامة. كل حلقة تُبحث من جديد قبل كتابتها.</p>{{ROAD}}
 <h2>الحلقة 1</h2><h3>1. هوية الحلقة</h3><dl><dt>العنوان</dt><dd><b>{{TITLE}}</b></dd><dt>الفترة</dt><dd>العصر الحجري القديم الأوسط، نحو 55 ألف سنة قبل الحاضر</dd><dt>السؤال</dt><dd>من ترك هذه الأدوات في غرب اليمن الحالي، وكيف نعرف متى؟</dd><dt>الوعد</dt><dd>نتتبّع حجرًا مكسورًا لنرى ما يستطيع العلم إثباته عن أوائل الناس في هذه الأرض، وأين يقول: لا نعرف.</dd></dl>
-<h3 id="n2">2. النص النهائي للتسجيل</h3><div class="script">{{NARR}}</div><p class="d">{{WORDS}} كلمة. المدة المقيسة {{TOTAL}} ثانية مع الوقفات، على تسجيل تجريبي بصوت مولَّد. قارئ بشري قد يختلف بضع ثوانٍ، فأعد القياس بعد التسجيل.</p>
+<h3 id="n2">2. النص النهائي للتسجيل</h3><div class="script">{{NARR}}</div><p class="d">{{WORDS}} كلمة. المدة المقيسة {{TOTAL}} ثانية مع الوقفات، على تسجيل تجريبي بصوت مولَّد سُرِّع 4%. قارئ بشري قد يختلف بضع ثوانٍ، فأعد القياس بعد التسجيل.</p>
 <h3 id="n3">3. المشاهد الموقوتة</h3>{{BOARD}}
 <h3 id="n4">4. أوصاف الصور بالإنجليزية</h3><p>النص الوصفي وحده لا يُخرج فيلمًا دقيقًا. تُراجَع كل صورة على قائمة الممنوعات قبل استعمالها، ويمكن رسمها كلها يدويًا في Inkscape.</p>{{PROMPTS}}
 <h3 id="n5">5. خطة الإنتاج المجانية</h3><p><b>البرامج:</b> Inkscape للرسم، وBlender للخريطة ودوران الحجر، وAudacity للصوت، وKdenlive للتركيب.</p><ol>

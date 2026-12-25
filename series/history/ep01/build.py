@@ -4,15 +4,15 @@ D=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,D)
 from lines import N
 from content import *
 T,O=sys.argv[1:3];os.makedirs(O,exist_ok=True)
-LEAD,GAP,TAIL,LIM=.8,.5,1.6,90
+LEAD,GAP,TAIL,LIM,TEMPO=.8,.45,1.5,90,1.04  # TEMPO: the takes are played 4% faster
 dur=lambda f:(lambda w:w.getnframes()/w.getframerate())(wave.open(f))
 find=lambda i:next(f'{r}/{i}.wav' for r,_,fs in os.walk(T) if f'{i}.wav' in fs and 'takes' not in r)
 t=LEAD;A=[]
-for i,x in N:d=dur(find(i));A.append((i,x,t,t+d));t+=d+GAP
+for i,x in N:d=dur(find(i))/TEMPO;A.append((i,x,t,t+d));t+=d+GAP
 total=round(t-GAP+TAIL,1);assert total<=LIM,total
 cut=[0]+[a[2]-GAP/2 for a in A[1:]]+[total];words=sum(len(x.split()) for _,x in N)
 cmd=['ffmpeg','-y','-loglevel','error'];[cmd.extend(['-i',find(i)]) for i,*_ in A]
-subprocess.run(cmd+['-filter_complex',';'.join(f'[{k}]adelay={int(a[2]*1000)}:all=1[a{k}]' for k,a in enumerate(A))+';'+''.join(f'[a{k}]' for k in range(len(A)))+f'amix={len(A)}:normalize=0,apad=whole_dur={total},loudnorm=I=-16:TP=-2',"-ar","44100",f'{O}/narration.mp3'],check=True)
+subprocess.run(cmd+['-filter_complex',';'.join(f'[{k}]atempo={TEMPO},adelay={int(a[2]*1000)}:all=1[a{k}]' for k,a in enumerate(A))+';'+''.join(f'[a{k}]' for k in range(len(A)))+f'amix={len(A)}:normalize=0,apad=whole_dur={total},loudnorm=I=-16:TP=-2',"-ar","44100",f'{O}/narration.mp3'],check=True)
 plain=lambda s:''.join(c for c in s if not('\u064b'<=c<='\u0652' and c not in '\u064b\u064c\u064d\u064f\u0651') and c!='\u0670')
 bare=lambda s:''.join(c for c in s if not '\u064b'<=c<='\u0652' and c!='\u0670')
 ts=lambda s:'%02d:%02d:%02d,%03d'%(s//3600,s//60%60,s%60,round(s%1*1000)%1000)
