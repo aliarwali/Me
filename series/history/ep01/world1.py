@@ -226,11 +226,11 @@ def stone(t,sec,o):
         return {}
     cam((.5,-7.4,1.9),(.02,-2.6,.35),38,4.7,1.2)
 SH=dict(stone=stone,knap=knap,map1=map1,map2=map2,strata=strata,tools=tools,refit=refit,basin=basin,who=who,bone=bone,cave=cave,rain=rain,today=today);DUR=dict(knap=10.1,map1=5.2,strata=7.9,tools=6.1,refit=8.4,basin=8.7,who=9.5,bone=3.6,map2=5.3,cave=7.7,rain=7.3,today=1,stone=1)
-if __name__=='__main__':
+def run(SH,DUR):
     out,name=sys.argv[1:3];F=SH[name];o=F(0,0,None);S=w.S;r=S.render;os.makedirs(out,exist_ok=True)
     if sys.argv[3]=='--test':
         for a in sys.argv[4:]:t=float(a);F(t,t*DUR[name],o);r.resolution_x,r.resolution_y=360,640;S.cycles.samples=8;r.filepath=f'{out}/{name}_{t}.jpg';bpy.ops.render.render(write_still=True)
-        sys.exit()
+        return
     sec,fps,W_,H_,sp=float(sys.argv[3]),int(sys.argv[4]),*map(int,sys.argv[5:8]);n=max(1,round(sec*fps));r.resolution_x,r.resolution_y=W_,H_;S.cycles.samples=sp;os.makedirs(f'{out}/{name}',exist_ok=True)
     if len(sys.argv)>8:
         K,A,B=map(int,sys.argv[8:11]);os.makedirs(f'{out}/{name}_sub',exist_ok=True)
@@ -238,8 +238,9 @@ if __name__=='__main__':
             p=f'{out}/{name}_sub/{j:04d}.jpg'
             if j%K==0 or os.path.exists(p):continue
             F(j/K/(n-1),j/K/fps,o);r.filepath=p;bpy.ops.render.render(write_still=True)
-        sys.exit()
+        return
     for i in range(n):
         p=f'{out}/{name}/{i:04d}.jpg'
         if os.path.exists(p):continue
         F(i/max(1,n-1),i/fps,o);r.filepath=p;bpy.ops.render.render(write_still=True)
+if __name__=='__main__':run(SH,DUR)
