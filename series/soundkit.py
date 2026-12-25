@@ -47,11 +47,11 @@ def ring(d):
     while i/21<d-.05:
         a=int(i/21*SR);u=t[:len(t)-a];f=2050 if i%2 else 2420;x[a:]+=np.exp(-u*16)*(np.sin(2*np.pi*f*u)+.5*np.sin(2*np.pi*f*1.51*u)+.25*np.sin(2*np.pi*f*2.32*u));i+=1
     return x/np.abs(x).max()
-def finish():
+def finish(mg=.084):
     for s in TL:
         for k,a in s['lines']:
             with wave.open(f'{D}/audio/{k}.wav') as w:add(voice,s['start']+a,np.frombuffer(w.readframes(w.getnframes()),'<i2')/32768)
     k=int(.12*SR);c=np.cumsum(np.pad(voice**2,(k,k+1)));env=np.sqrt(np.maximum(0,(c[2*k:2*k+N]-c[:N])/(2*k)));duck=1-.62*np.clip(env/.06,0,1)
-    m=music*.084/np.sqrt((music**2).mean());bed=(m+fx*.55)*duck;mix=voice+bed;mix/=max(1,np.abs(mix).max()/.95)
+    m=music*mg/np.sqrt((music**2).mean());bed=(m+fx*.55)*duck;mix=voice+bed;mix/=max(1,np.abs(mix).max()/.95)
     print('voice/bed dB while speaking',round(20*np.log10(np.sqrt((voice[env>.04]**2).mean())/np.sqrt((bed[env>.04]**2).mean())),1))
     with wave.open(D+'/build/mix.wav','wb') as w:w.setnchannels(1);w.setsampwidth(2);w.setframerate(SR);w.writeframes((mix*32767).astype('<i2').tobytes())

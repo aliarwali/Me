@@ -39,7 +39,7 @@ def write(D,S,SUB,title):
         for k,(a,x,sr) in A.items():
             h=sr//FPS;r=np.array([np.sqrt((x[i:i+h]**2).mean()+1e-12) for i in range(0,len(x),h)]);r=r/np.percentile(r,92);e=np.zeros(n);i=round(a*FPS);m=min(len(r),n-i);e[i:i+m]=np.clip(r[:m],0,1);env[k]=[round(float(v),3) for v in e]
         if len(A)>1:env['+'.join(A)]=[max(v) for v in zip(*(env[k] for k in A))]
-        out.append(dict(id=s['id'],n=n,main=s.get('main'),fi=s.get('fi',0),fo=s.get('fo',0),layers=s['layers'],cam=s['cam'],env=env,title=title if s.get('title') else None,suby=s.get('suby',1590),**{k:s[k] for k in('look','ty','tsub','tsize','tout','font','tfont') if k in s},subs=[c for k,(a,x,sr) in A.items() for c in chunks(SUB[k],a-.05,a+len(x)/sr+.25)]))
+        out.append(dict(id=s['id'],n=n,main=s.get('main'),fi=s.get('fi',0),fo=s.get('fo',0),layers=s['layers'],cam=s['cam'],env=env,title=title if s.get('title') else None,suby=s.get('suby',1590),**{k:s[k] for k in('look','ty','tsub','tsize','tin','tout','caps','font','tfont') if k in s},subs=[c for k,(a,x,sr) in A.items() for c in chunks(SUB[k],a-.05,a+len(x)/sr+.25)]))
         tl.append(dict(id=s['id'],start=t0/FPS,dur=n/FPS,lines=s['lines']));t0+=n
     os.makedirs(D+'/build',exist_ok=True);json.dump(out,open(D+'/build/film.json','w'));json.dump(tl,open(D+'/build/timeline.json','w'))
     print('total',round(t0/FPS,2),[(x['id'],round(x['start'],2)) for x in tl])
