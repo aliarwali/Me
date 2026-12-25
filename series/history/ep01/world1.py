@@ -1,5 +1,6 @@
 """3D shots of documentary episode 1 (Blender/Cycles), built on the toolbox of ../../asaad/world.py.
-Usage: world1.py OUT SHOT --test T   |   world1.py OUT SHOT SECONDS FPS W H SAMPLES
+Usage: world1.py OUT SHOT --test T   |   world1.py OUT SHOT SECONDS FPS W H SAMPLES [K A B]
+K A B: only the in-between frames A..B at K times the frame rate, into OUT/SHOT_sub (for fast moves).
 All of it is artistic reconstruction. map.jpg: shaded relief from shadedrelief.com (see ASSETS.md), no borders."""
 import sys,os,math,random
 D=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,D+'/../../asaad')
@@ -231,6 +232,13 @@ if __name__=='__main__':
         for a in sys.argv[4:]:t=float(a);F(t,t*DUR[name],o);r.resolution_x,r.resolution_y=360,640;S.cycles.samples=8;r.filepath=f'{out}/{name}_{t}.jpg';bpy.ops.render.render(write_still=True)
         sys.exit()
     sec,fps,W_,H_,sp=float(sys.argv[3]),int(sys.argv[4]),*map(int,sys.argv[5:8]);n=max(1,round(sec*fps));r.resolution_x,r.resolution_y=W_,H_;S.cycles.samples=sp;os.makedirs(f'{out}/{name}',exist_ok=True)
+    if len(sys.argv)>8:
+        K,A,B=map(int,sys.argv[8:11]);os.makedirs(f'{out}/{name}_sub',exist_ok=True)
+        for j in range(A,B+1):
+            p=f'{out}/{name}_sub/{j:04d}.jpg'
+            if j%K==0 or os.path.exists(p):continue
+            F(j/K/(n-1),j/K/fps,o);r.filepath=p;bpy.ops.render.render(write_still=True)
+        sys.exit()
     for i in range(n):
         p=f'{out}/{name}/{i:04d}.jpg'
         if os.path.exists(p):continue
