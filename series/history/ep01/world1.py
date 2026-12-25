@@ -93,12 +93,12 @@ def strata(t,sec,o):
                 zz=z0-r.uniform(.2,3.2) if b else r.uniform(-1.3,.12);add('g',k,(r.uniform(-5.2,5.2),-.30-r.uniform(0,.10),zz),(r.random()*6,r.random()*6,0),r.uniform(.018,.065))
         for i in range(230):zz=-r.uniform(.6,33);add('st',pebble(1,i%6,PB,(1,.8,.6),.25,2) if i<6 else ST[i%6],(r.uniform(-6,6),-.18,zz),(0,r.random()*6,0),r.uniform(.05,.24)) if i>=6 else ST.append(pebble(1,i,PB,(1,.8,.6),.25,2))
         m=rhy('deep',1.25)
-        for i,(a,b,s) in enumerate(((-1.6,-27.2,1.7),(1.5,-28.1,1.5),(.2,-29.3,1.2),(2.9,-26.6,.9))):add('t',tool(1.7,.3,.14,.4+.2*i,60+i,m),(a,-.42,b),(1.35,.25*i-.3,.1),s)
-        for a in(-3.5,3.5):fire((a,-7,-26),520,1.2,(1,.62,.32))
+        for i,(a,b,s) in enumerate(((-1.6,-14.2,1.7),(1.5,-15.1,1.5),(.2,-16.3,1.2),(2.9,-13.6,.9))):add('t',tool(1.7,.3,.14,.4+.2*i,60+i,m),(a,-.42,b),(1.35,.25*i-.3,.1),s)
+        for a in(-3.5,3.5):fire((a,-7,-13),520,1.2,(1,.62,.32))
         return o
     e=ez((sec-1.4)/6.0)
-    for p,b in o['g']:p.inputs['Emission Strength'].default_value=(9*(1-ez((sec-1.2-b*.28)/1.2)) if b<2 else .25+5*ez((sec-2.0-b*.35)/1.6)*(b/8))
-    cam((.6-.6*e,-13.5+1.0*e,2.4-30.3*e),(0,0,.2-28.1*e),46)
+    for p,b in o['g']:p.inputs['Emission Strength'].default_value=(9*(1-ez((sec-1.2-b*.28)/1.2)) if b<2 else .25+5*ez((sec-2.0-b*.35)/1.6)*min(1,b/4))
+    cam((.6-.6*e,-13.5+1.0*e,2.4-17.3*e),(0,0,.2-15.1*e),46)
 def tools(t,sec,o):
     if o is None:
         reset([(0,(.012,.012,.018)),(1,(.03,.032,.05))],(-1.9,.55,(1,.78,.55),4.2,0),((.02,.02,.03),900,-50,9),.35);m=rhy('r',1.35);o={'a':add('a',tool(6.2,.82,.36,.12,3,m)),'b':add('b',tool(4.6,1.05,.40,1,8,m))};l=bpy.data.lights.new('k','AREA');l.energy=900;l.size=5;l.color=(.45,.60,1);k=add('k',l,(6,3,2));k.rotation_euler=(V((0,0,0))-V((6,3,2))).to_track_quat('-Z','Y').to_euler();return o
