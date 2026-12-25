@@ -3,6 +3,7 @@ import sys,os
 D=os.path.dirname(os.path.abspath(__file__));sys.path[:0]=[D+'/../..',D+'/../../yemen',D]
 from score import *
 import numpy as np
+sys.path.insert(0,D)
 from scenes import C6,C8,CUT
 TL,at,END,M,X=begin(D+'/build/ep');L={x['id']:x['dur'] for x in TL}
 def wind(i,g=.35,lo=140,hi=900,a=0,b=None):
