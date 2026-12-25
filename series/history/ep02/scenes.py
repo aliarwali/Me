@@ -6,7 +6,7 @@ from film import write
 from importlib.util import spec_from_file_location,module_from_spec
 _s=spec_from_file_location('asaad_scenes',D+'/../../asaad/scenes.py');A=module_from_spec(_s);_s.loader.exec_module(A);A.D=D
 from lines import N
-LEAD,GAP,TAIL,TEMPO=.8,.42,1.6,1.04
+LEAD,GAP,TAIL,TEMPO=.8,.60,1.8,1.0
 E=D+'/build/ep';os.makedirs(E+'/audio',exist_ok=True);dur={}
 for a,b in((E+'/fonts','../../fonts'),(E+'/build/seq','../../seq')):
     os.makedirs(os.path.dirname(a),exist_ok=True);os.path.lexists(a) or os.symlink(b,a)
