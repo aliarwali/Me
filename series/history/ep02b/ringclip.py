@@ -11,20 +11,21 @@ k=s[...,0]-np.maximum(s[...,1]*.55+s[...,2]*.45,s[...,2]);k0=np.percentile(k[:40
 s[...,0]=np.minimum(s[...,0],np.maximum(s[...,1],s[...,2])*.98)      # remove blue spill
 n,lab,st,_=cv2.connectedComponentsWithStats((al>.5).astype(np.uint8));j=1+np.argmax(st[1:,4]);al=al*cv2.dilate((lab==j).astype(np.uint8),np.ones((5,5)))
 y0,y1=np.where(al.max(1)>.4)[0][[0,-1]];x0,x1=np.where(al.max(0)>.4)[0][[0,-1]];s=s[y0:y1+1,x0:x1+1];al=al[y0:y1+1,x0:x1+1];h0,w0=al.shape
-CX,CY,RX,RY=[float(v) for v in os.environ.get('RING','540,1130,390,235').split(',')];SC=float(os.environ.get('SKSC','.42'))
+CX,CY,RX,RY=[float(v) for v in os.environ.get('RING','545,1120,350,185').split(',')];SC=float(os.environ.get('SKSC','.262'))
 P=[(CX,CY-10,1.38,0,1.0)]+[None]*39
 for i in range(39):
-    t=np.pi/2+(2*np.pi*i/39)+R.normal(0,.02);rr=1+R.normal(0,.025);x=CX+RX*rr*np.cos(t);y=CY+RY*rr*np.sin(t);d=.70+.42*(y-(CY-RY))/(2*RY);P[i+1]=(x,y,d*R.uniform(.92,1.06),-np.cos(t)*13+R.normal(0,4),R.uniform(.88,1.05))
+    t=np.pi/2+(2*np.pi*i/39)+R.normal(0,.02);rr=1+R.normal(0,.025);x=CX+RX*rr*np.cos(t);y=CY+RY*rr*np.sin(t);d=.70+.42*(y-(CY-RY))/(2*RY);P[i+1]=(x,y,d*R.uniform(.92,1.06),-np.cos(t)*13+R.normal(0,4),R.uniform(.72,1.06))
 def put(im,p,drop,bury,alpha=1):
     """Skull with its nose in the mud: rotate, scale, squash toward the ground, hide the part below the mud line."""
     x,y,sc,rot,li=p;hh=SC*W/w0*sc*.62;M=cv2.getRotationMatrix2D((w0/2,h0*.80),rot,hh)
     w=int(w0*hh*1.5)+8;h=int(h0*hh*1.5)+8;M[0,2]+=w/2-w0/2;M[1,2]+=h*.78-h0*.80
     c=cv2.warpAffine(s,M,(w,h),flags=cv2.INTER_AREA);m=cv2.warpAffine(al.astype(np.float32),M,(w,h),flags=cv2.INTER_AREA)
-    line=h*.78-bury*h*.75;yy=np.arange(h)[:,None]+3*np.sin(np.arange(w)*.35+x)[None]+2*np.sin(np.arange(w)*.9+y)[None];m=m*np.clip((line+drop*0-yy)/3+.5,0,1) if drop<=0 else m*np.clip((line+drop-yy)/3+.5,0,1)
-    g=.55+.45*np.clip((line-np.arange(h))/(h*.35),0,1);c=c*(li*g)[:,None,None]*np.array([.80,.93,1.03])
+    line=h*.78-bury*h*.75;yy=np.arange(h)[:,None]+2.5*np.sin(np.arange(w)*.11+x)[None]+1.2*np.sin(np.arange(w)*.27+y)[None];m=m*np.clip((line+drop*0-yy)/3+.5,0,1) if drop<=0 else m*np.clip((line+drop-yy)/3+.5,0,1)
+    g=.30+.70*np.clip((line-np.arange(h))/(h*.42),0,1)**.8;c=c*(li*g)[:,None,None]*np.array([.80,.93,1.03])
     X=int(round(x-w/2));Y=int(round(y-h*.78-drop));sx=max(0,-X);sy=max(0,-Y);ex=min(w,W-X);ey=min(h,H-Y)
     if ex<=sx or ey<=sy:return
-    m=(m*alpha)[sy:ey,sx:ex,None];q=im[Y+sy:Y+ey,X+sx:X+ex];q[:]=q*(1-m)+c[sy:ey,sx:ex]*m
+    sh=np.roll(cv2.GaussianBlur(m,(0,0),max(2,w*.028)),(int(w*.015),int(w*.02)),(0,1))*alpha*.8   # contact shade on what stands behind
+    m=(m*alpha)[sy:ey,sx:ex,None];q=im[Y+sy:Y+ey,X+sx:X+ex];q[:]=q*(1-sh[sy:ey,sx:ex,None]);q[:]=q*(1-m)+c[sy:ey,sx:ex]*m
 def shadow(im,p,o):
     x,y,sc,_,_=p;e=np.zeros((H//4,W//4),np.float32);w=SC*W*sc*.62;cv2.ellipse(e,(int(x/4+w*.05),int((y+4)/4)),(max(2,int(w*.26/4)),max(2,int(w*.09/4))),0,0,360,1,-1);e=cv2.resize(cv2.GaussianBlur(e,(0,0),2.2),(W,H));im*=(1-.62*o*e)[...,None]
 O=sorted(range(40),key=lambda i:P[i][1])
