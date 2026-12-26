@@ -1,6 +1,6 @@
 """Sound of episode 2 «الوليمة الكبرى»: logo motif, oud theme, frame drum, choir, ambience and effects, all synthesised here."""
 import sys,os
-D=os.path.dirname(os.path.abspath(__file__));sys.path[:0]=[D+'/../..',D+'/../../yemen',D]
+D=os.path.dirname(os.path.abspath(__file__));sys.path[:0]=[D,D+'/../..',D+'/../../yemen']
 from score import *
 import numpy as np
 from scenes import S7,S8,S9,S9b,S10
@@ -63,8 +63,19 @@ noise(at[10],S9+.3,200,2600,.34);noise(at[10]+S9-.2,L[10]-S9+.2,120,2200,.55,.2)
 for a in np.arange(S9b+.1,L[10]-.3,.42):add(X,at[10]+a,whoosh(.3,2500,7500),.16)
 drone(at[10],e(10)+.3,.5,(38,45,50));melody(10,((S9b,4),(S9b+.6,5),(S9b+1.2,7)),.7)
 # 11 back at the table
-crowd(at[11],L[11],.18);melody(11,((.1,0),(.55,2),(1.0,4),(1.9,3),(2.35,2),(3.2,4),(3.7,5),(4.2,7),(5.0,8)),.7);drums(at[11]+.1,e(11),.4,96);drone(at[11],e(11)+.3,.5,(50,57,62));birds(at[11]+S10,L[11]-S10,.04,5)
-# 12 next, then the closing logo
-noise(at[12],L[12],160,900,.28);birds(at[12],L[12],.04,5);drone(at[12],e(12)+.2,.5,(38,45,50));melody(12,((.3,7),(1.2,6),(2.1,4),(3.0,5)),.6)
-motif(at[13],1.05,True)
-k.finish(.036)
+crowd(at[11],L[11],.18);melody(11,((.1,0),(.55,2),(1.0,4),(1.9,3),(2.35,2),(3.2,4),(3.7,5),(4.2,7),(5.0,8)),.7);drums(at[11]+.1,e(11),.4,96);drone(at[11],e(11)+.3,.5,(50,57,62))
+# 12 Zain: the meaning
+noise(at[12],L[12],300,1800,.10);birds(at[12],L[12],.05,6);drone(at[12],e(12)+.3,.6,(50,57,62,66));melody(12,((.2,4),(.9,5),(1.6,7),(2.5,8),(3.2,7)),.7)
+# 13 next, then the closing logo
+noise(at[13],L[13],160,900,.28);birds(at[13],L[13],.04,5);drone(at[13],e(13)+.2,.5,(38,45,50));melody(13,((.3,7),(1.2,6),(2.1,4),(3.0,5)),.6)
+motif(at[14],1.05,True)
+def master(mg=.050,fg=.62,rv=.42):
+    """Stereo master: hall reverb on music and effects, ducked under the voice, voice dry in the centre."""
+    k.finish(.036);n=k.N;q=np.arange(int(2.3*SR))/SR;m=k.music*mg/np.sqrt((k.music**2).mean());f=k.fx*fg*.55;out=[]
+    w=int(.18*SR);c=np.cumsum(np.pad(k.voice**2,(w,w+1)));env=np.sqrt(np.maximum(0,(c[2*w:2*w+n]-c[:n])/(2*w)));duck=1-.55*np.clip(env/.06,0,1);S=2**int(np.ceil(np.log2(n+len(q))))
+    for z in(11,12):
+        h=np.random.default_rng(z).standard_normal(len(q))*np.exp(-q*3.1)*np.minimum(1,q/.012);H_=np.fft.rfft(h,S);fr=np.fft.rfftfreq(S,1/SR);H_*=1/(1+(fr/4200)**2)/(1+(170/np.maximum(fr,1))**2);h=np.fft.irfft(H_,S)[:n];H_/=np.sqrt((h**2).sum())
+        wet=np.fft.irfft(np.fft.rfft(m+.35*f,S)*H_,S)[:n];out.append(k.voice+(m+f+rv*wet*1.6)*duck)
+    x=np.stack(out,1);x=np.tanh(x/1.05*.98)*1.05;x/=max(1,np.abs(x).max()/.93);b=x-k.voice[:,None];v=env>.04;print('voice/bed dB',round(20*np.log10(np.sqrt((k.voice[v]**2).mean())/np.sqrt((b[v]**2).mean())),1),'bed alone vs voice dB',round(20*np.log10(np.sqrt((b[~v]**2).mean())/np.sqrt((k.voice[v]**2).mean())),1))
+    with wave.open(D+'/build/ep/build/mix.wav','wb') as o:o.setnchannels(2);o.setsampwidth(2);o.setframerate(SR);o.writeframes((x*32767).astype('<i2').tobytes())
+master()

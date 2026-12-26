@@ -53,10 +53,15 @@ N=round(sec*24)
 if mode=='ring':
     for i in range(N):u=i/(N-1);z=1.42-.40*(u*u*(3-2*u));save(cam(frame(i/24),z,CX,CY-60),i+1)
 if mode=='bury':
-    # silt rises over the finished ring, colours dry out, the green is gone
-    full=frame(99);dry=cv2.cvtColor(np.clip(bg,0,255).astype(np.uint8),cv2.COLOR_BGR2HSV).astype(np.float32);g=np.clip((dry[...,0]-24)/8,0,1)*np.clip((95-dry[...,0])/8,0,1);dry[...,0]=dry[...,0]*(1-g)+17*g;dry[...,1]*=1-.35*g;dry[...,2]=np.minimum(255,dry[...,2]*(1+.35*g));dry=cv2.cvtColor(np.clip(dry,0,255).astype(np.uint8),cv2.COLOR_HSV2BGR).astype(np.float32)
-    nz=sum(cv2.resize(R.random((int(H/2**q)+2,int(W/2**q)+2)).astype(np.float32),(W,H),interpolation=cv2.INTER_CUBIC)*(2**q) for q in(1,2,3,4,5,6,7));nz=(nz-nz.min())/(nz.max()-nz.min())
-    yy=np.linspace(0,1,H,dtype=np.float32)[:,None];sand=np.float32([96,142,186])*(.62+.55*nz[...,None])*(.72+.35*yy[...,None]);el=np.hypot((np.arange(W)[None]-CX)/(RX*1.55),(np.arange(H)[:,None]-CY+30)/(RY*1.9));reg=np.clip((1.25-el)/.45,0,1)
+    # the ground rises over the finished ring while the green valley dries out
+    hv=cv2.cvtColor(np.clip(bg,0,255).astype(np.uint8),cv2.COLOR_BGR2HSV).astype(np.float32);g=cv2.GaussianBlur(np.clip((hv[...,0]-23)/6,0,1)*np.clip((95-hv[...,0])/8,0,1)*np.clip((hv[...,1]-60)/50,0,1),(0,0),1.5)
+    hv[...,0]=hv[...,0]*(1-g)+19*g;hv[...,1]*=1-.42*g;hv[...,2]=np.minimum(245,hv[...,2]*(1+.55*g)+10*g);dry=cv2.cvtColor(np.clip(hv,0,255).astype(np.uint8),cv2.COLOR_HSV2BGR).astype(np.float32)
+    el=np.hypot((np.arange(W)[None]-CX)/(RX*1.42),(np.arange(H)[:,None]-CY-10)/(RY*1.62));pit=np.clip((1.05-el)/.25,0,1)[...,None]     # wet mud becomes pale silt
+    gr=cv2.cvtColor(np.clip(dry,0,255).astype(np.uint8),cv2.COLOR_BGR2GRAY).astype(np.float32);tex=gr-cv2.GaussianBlur(gr,(0,0),9);fine=cv2.GaussianBlur(R.normal(0,1,(H,W)).astype(np.float32),(0,0),1.1)*16
+    big=cv2.resize(R.random((14,8)).astype(np.float32),(W,H),interpolation=cv2.INTER_CUBIC);silt=np.float32([104,150,192])*(.80+.22*big+(.35*tex+fine)/255.)[...,None];dry=dry*(1-pit)+silt*pit
+    dn=cv2.resize(R.random((24,40)).astype(np.float32),(W*2+400,H),interpolation=cv2.INTER_CUBIC);dn=np.clip(dn*1.5-.6,0,1)
     for i in range(N):
-        u=i/(N-1);v=u*u*(3-2*u);base=full*(1-v)+dry*0;m=np.clip((v*1.7-nz)/.25,0,1)[...,None]*reg[...,None];x=full*(1-v)+ (dry*(1-m)+sand*m)*v;x=x*(1-m)+sand*m
-        dust=np.roll(cv2.GaussianBlur(nz,(0,0),18),int(i*9),1)[...,None];x=x+(np.float32([150,190,225])-x)*np.clip(dust*1.5-.55,0,1)*.55*np.sin(np.pi*min(1,u*1.05));save(cam(x,1.02+.10*u,CX,CY),i+1)
+        u=i/(N-1);v=u*u*(3-2*u);im=bg*(1-v)+dry*v
+        for j in O:
+            if v<.97:shadow(im,P[j],1-v);put(im,P[j],0,min(1,v*1.08))
+        d=dn[:,int(i*7):int(i*7)+W,None]*np.clip(1.6-el,0,1)[...,None]*.5*np.sin(np.pi*u);save(cam(im*(1-d)+np.float32([165,200,228])*d,1.02+.10*u,CX,CY),i+1)
